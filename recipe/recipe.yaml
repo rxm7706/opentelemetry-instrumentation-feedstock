@@ -1,24 +1,20 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 schema_version: 1
 
 context:
-  name: opentelemetry-instrumentation
   version: "0.67b1"
 
 package:
-  name: ${{ name }}
+  name: opentelemetry-instrumentation
   version: ${{ version }}
 
 source:
-  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/opentelemetry_instrumentation-${{ version }}.tar.gz
+  url: https://files.pythonhosted.org/packages/source/o/opentelemetry-instrumentation/opentelemetry_instrumentation-${{ version }}.tar.gz
   sha256: 15cbc20a705e3a2be4ffb9c9b778fbb1cd5a0672f37cdfa9bbfd9b6b3ee55a31
 
 build:
-  number: 0
+  number: 1
   noarch: python
-  python:
-    entry_points:
-      - opentelemetry-instrument = opentelemetry.instrumentation.auto_instrumentation:run
-      - opentelemetry-bootstrap = opentelemetry.instrumentation.bootstrap:run
   script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
 
 requirements:
@@ -29,37 +25,33 @@ requirements:
   run:
     - python >=${{ python_min }}
     - opentelemetry-api ~=1.4
-    - wrapt >=1.0.0,<3.0.0
+    - opentelemetry-semantic-conventions ==0.67b1
     - packaging >=18.0
-    - opentelemetry-semantic-conventions ==${{ version }}
+    - setuptools >=16.0
+    - wrapt <3.0.0,>=1.0.0
 
 tests:
   - python:
       imports:
-        - opentelemetry.instrumentation
+        - opentelemetry.instrumentation._labeler
       pip_check: true
       python_version:
         - ${{ python_min }}.*
         - "*"
-  - script:
-      - opentelemetry-instrument --help
-      - opentelemetry-bootstrap --help
-    requirements:
-      run:
-        - python ${{ python_min }}.*
 
 about:
-  homepage: https://github.com/open-telemetry/opentelemetry-python/tree/master/opentelemetry-instrumentation
-  summary: Instrumentation Tools & Auto Instrumentation for OpenTelemetry Python
+  homepage: https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/opentelemetry-instrumentation
   license: Apache-2.0
-  license_file: LICENSE.txt
+  license_file: LICENSE
+  summary: Instrumentation Tools & Auto Instrumentation for OpenTelemetry Python
+  description: |
+    Instrumentation Tools & Auto Instrumentation for OpenTelemetry Python
+  repository: https://github.com/open-telemetry/opentelemetry-python-contrib
 
 extra:
-  feedstock-name: opentelemetry-instrumentation
   recipe-maintainers:
     - timkpaine
     - rxm7706
     - twoodwark
     - mariusvniekerk
     - conda-forge/opentelemetry-api
-    - jsmolic
